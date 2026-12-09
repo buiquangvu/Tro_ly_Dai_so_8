@@ -1,5 +1,3 @@
 streamlit
 sympy
 openpyxl>=3.1
-python-dotenv
-openai

@@ -93,10 +93,12 @@ def start_independent():
 def available_indices():
     skill = st.session_state.skill_choice
     level = st.session_state.get("difficulty_choice")
+    module = st.session_state.module_choice
+    identities = module == "B" and st.session_state.get("identities_only")
     return [
         index for index, problem in enumerate(PROBLEMS)
-        if problem_module(problem[0]) == st.session_state.module_choice
-        and (not st.session_state.get("identities_only") or problem_skill(problem[0]) in IDENTITY_SKILLS)
+        if problem_module(problem[0]) == module
+        and (not identities or problem_skill(problem[0]) in IDENTITY_SKILLS)
         and (skill is None or problem_skill(problem[0]) == skill)
         and (level is None or difficulty(problem[0]) == level)
     ]
@@ -364,10 +366,13 @@ def show_problem_browser(indices, history, progress):
 
 
 def next_problem(direction=1):
-    st.session_state.practice_run_id = None
     indices = available_indices()
-    position = indices.index(st.session_state.problem_index)
-    st.session_state.problem_index = indices[(position + direction) % len(indices)]
+    if not indices:
+        return
+    current = st.session_state.problem_index
+    target = indices[(indices.index(current) + direction) % len(indices)] if current in indices else indices[0]
+    st.session_state.practice_run_id = None
+    st.session_state.problem_index = target
     reset_problem()
 
 
@@ -467,7 +472,7 @@ def main():
         reset_problem()
 
     current_module = problem_module(current_problem()[0])
-    st.sidebar.radio(
+    current_module = st.sidebar.radio(
         "Mô đun", MODULE_NAMES, index=list(MODULE_NAMES).index(current_module),
         key="module_choice", format_func=MODULE_NAMES.__getitem__, on_change=change_module,
     )
@@ -476,7 +481,7 @@ def main():
             "Dùng hằng đẳng thức", key="identities_only", on_change=change_identity_group,
         )
     skills = (
-        IDENTITY_SKILLS if st.session_state.get("identities_only")
+        IDENTITY_SKILLS if current_module == "B" and st.session_state.get("identities_only")
         else [key for key in SKILL_NAMES if key.startswith(current_module + "_")]
     )
     st.sidebar.selectbox(
@@ -496,6 +501,12 @@ def main():
         else:
             st.info("Kỹ năng này chưa có bài ở mức đã chọn. Em hãy chọn mức khác.")
         return
+    # Widget state can be restored independently of the active exercise.
+    if st.session_state.problem_index not in indices:
+        st.session_state.practice_run_id = None
+        st.session_state.problem_index = indices[0]
+        reset_problem()
+        st.info("Đã mở bài đầu tiên phù hợp với bộ lọc hiện tại.")
     if notice := st.session_state.pop("student_notice", None):
         level, text = notice
         if level == "warning":
@@ -520,7 +531,7 @@ def main():
     else:
         label, tone = "Đang làm" if st.session_state.attempts else "Chưa nộp", "waiting"
     lesson_context(problem_id, f"{MODULE_NAMES[current_module]} · {difficulty(practice_id)}", label, tone)
-    if not independent and st.session_state.get("identities_only"):
+    if not independent and current_module == "B" and st.session_state.get("identities_only"):
         with st.expander("Ôn 7 hằng đẳng thức"):
             for skill in IDENTITY_SKILLS:
                 st.write(f"{SKILL_NAMES[skill]}: {FORMULAS[skill]}")

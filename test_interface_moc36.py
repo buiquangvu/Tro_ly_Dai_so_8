@@ -50,3 +50,15 @@ class M36InterfaceTest(test_acceptance.WorkflowTest):
         teacher.text_input(key="bank_search").set_value("ia23").run()
         self.assertFalse(teacher.exception)
         self.assertEqual(teacher.dataframe[0].value["Mã bài luyện"].tolist(), ["A23"])
+
+    def test_stale_problem_index_recovers_within_active_filters(self):
+        app = AppTest.from_file(str(self.directory / "app.py")).run()
+        app.radio(key="module_choice").set_value("A").run()
+        app.selectbox(key="skill_choice").set_value("A_DIV_POLY").run()
+        app.session_state["problem_index"] = 0
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("bộ lọc hiện tại" in item.value for item in app.info))
+        self.assertTrue(any("A38" in item.value for item in app.caption))
+        self.click(app, "Bài tiếp theo")
+        self.assertTrue(any("A39" in item.value for item in app.caption))
