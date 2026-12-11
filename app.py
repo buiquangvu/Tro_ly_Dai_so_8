@@ -448,7 +448,7 @@ def main():
         if teacher_access():
             show_teacher()
         return
-    header("Trợ lý Đại số lớp 8", "Luyện từng bước và kiểm tra cách làm")
+    header("AI-STEP: Trợ lý Đại số lớp 8", "Luyện từng bước và kiểm tra cách làm")
     st.markdown(
         '<p class="algebra-mobile-note">Mở thanh bên để chọn kỹ năng, tìm mã bài hoặc tiếp tục bài đã lưu.</p>',
         unsafe_allow_html=True,
