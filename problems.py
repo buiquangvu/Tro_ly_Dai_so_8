@@ -221,7 +221,7 @@ INDEPENDENT_PROBLEMS = {
     'A57': ('IA57', '(x-7)^2*(4*x^2+3*x-11)+(x^2-14*x+49)*(2*x^2-8*x+3)-6*x+19'),
 }
 
-MODULE_NAMES = {"A": "Biến đổi đa thức", "B": "Phân tích thành nhân tử"}
+MODULE_NAMES = {"A": "Biến đổi đa thức", "B": "Phân tích đa thức thành nhân tử"}
 SKILL_NAMES = {
     "A_DIV_MONO": "Chia đa thức cho đơn thức",
     "A_DIV_POLY": "Chia đa thức cho đa thức",
